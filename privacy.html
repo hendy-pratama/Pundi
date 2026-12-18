@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kebijakan Privasi – Pundi</title>
+<meta name="description" content="Kebijakan privasi aplikasi Pundi, pencatat keuangan pribadi.">
+<link rel="icon" href="pundi-icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--ink:#0b1b33;--mut:#5b6b86;--line:#dde5f2;--blue:#0a66e8}
+@media(prefers-color-scheme:dark){:root{--bg:#060c18;--card:#101a2e;--ink:#eaf1ff;--mut:#9aa8c4;--line:#1f2d49;--blue:#5aa2ff}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Nunito,ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:24px 16px 64px}
+main{max-width:680px;margin:0 auto}
+header{padding:8px 0 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--blue);text-decoration:none}
+.brand svg{width:22px;height:28px;fill:none;stroke:var(--blue);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.brand .f{fill:var(--blue);stroke:none}
+h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:18px 0 6px}
+.upd{color:var(--mut);font-size:15px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 22px 22px;margin-top:20px}
+h2{font-size:20px;line-height:1.3;margin:26px 0 6px}
+p,li{margin:8px 0}
+ul{padding-left:22px}
+a{color:var(--blue)}
+.lang{margin-top:36px;padding-top:6px;border-top:1px solid var(--line)}
+footer{color:var(--mut);font-size:14px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="./" aria-label="Kembali ke aplikasi Pundi">
+    <svg viewBox="58 46 124 158" aria-hidden="true"><path class="f" d="M62 154C62 122 88 84 120 84C152 84 178 122 178 154C178 184 152 200 120 200C88 200 62 184 62 154ZM90 50Q104 66 120 56Q136 66 150 50L144 82L96 82Z"/><path d="M94 86H146M120 140V160"/><circle cx="120" cy="150" r="22"/></svg>
+    Pundi
+  </a>
+  <h1>Kebijakan Privasi</h1>
+  <p class="upd">Terakhir diperbarui: 18 Desember 2026</p>
+</header>
+
+<div class="card">
+
+<h2>Tentang Pundi</h2>
+<p>Pundi adalah aplikasi web pencatat keuangan pribadi yang dibuat oleh <a href="https://jago-jualan.com">jago-jualan.com</a>. Halaman ini menjelaskan data apa yang disimpan Pundi, di mana disimpan, dan bagaimana data itu dipakai.</p>
+
+<h2>Data yang Anda catat</h2>
+<p>Transaksi, dompet, saldo, kategori, anggaran, tujuan, utang, dan pengaturan yang Anda isi di Pundi <b>disimpan di browser perangkat Anda</b> (penyimpanan lokal). Tanpa akun, data ini tidak dikirim ke server mana pun, dan kami tidak dapat melihatnya. Kunci PIN, jika Anda aktifkan, juga hanya tersimpan di perangkat dan tidak dikirim ke mana pun.</p>
+<p>Karena disimpan di browser, data bisa hilang bila data browser dihapus. Gunakan fitur cadangan di Pundi atau sinkronisasi cloud untuk menjaganya.</p>
+
+<h2>Sinkronisasi cloud (opsional)</h2>
+<p>Anda tidak wajib punya akun untuk memakai Pundi. Bila Anda memilih masuk untuk sinkronisasi cloud, seluruh data catatan Anda dikirim ke basis data kami yang dikelola oleh <a href="https://supabase.com">Supabase</a>, lalu diambil kembali saat Anda masuk dari perangkat lain.</p>
+<ul>
+<li>Data tersimpan terikat pada akun Anda, dan aturan keamanan basis data (row level security) membatasi agar setiap pengguna hanya dapat membaca dan mengubah datanya sendiri.</li>
+<li>Data tidak dienkripsi ujung ke ujung. Secara teknis, pengelola basis data memiliki akses administratif ke penyimpanan tersebut. Kami tidak membaca isi catatan Anda dan tidak menjualnya kepada siapa pun.</li>
+<li>Data cloud disimpan selama akun Anda ada. Keluar dari akun tidak menghapus data di perangkat maupun di cloud.</li>
+</ul>
+
+<h2>Informasi akun dan login Google</h2>
+<p>Untuk masuk, Anda dapat memakai email dan password, atau akun Google.</p>
+<ul>
+<li><b>Email dan password:</b> kami menyimpan alamat email Anda. Password disimpan dalam bentuk hash oleh layanan autentikasi Supabase, bukan sebagai teks biasa.</li>
+<li><b>Masuk dengan Google:</b> Pundi hanya meminta akses dasar (OpenID, alamat email, dan profil dasar). Informasi ini dipakai semata-mata untuk mengenali akun Anda dan menyimpan data sinkronisasi. Pundi tidak membaca Gmail, Google Drive, kontak, kalender, atau data Google lainnya.</li>
+</ul>
+<p>Penggunaan informasi yang diterima dari Google mengikuti <a href="https://developers.google.com/terms/api-services-user-data-policy">Kebijakan Data Pengguna Layanan API Google</a>, termasuk persyaratan Penggunaan Terbatas.</p>
+
+<h2>Layanan pihak ketiga</h2>
+<p>Agar fitur tertentu berjalan, browser Anda menghubungi layanan berikut. Layanan ini menerima permintaan teknis biasa (misalnya alamat IP), <b>tidak menerima data catatan keuangan Anda</b>:</p>
+<ul>
+<li>Kurs dan konversi mata uang: open.er-api.com dan frankfurter.dev.</li>
+<li>Harga dan grafik emas: gold-api.com, xaus.com, dan goldprice.org.</li>
+<li>Pustaka program dan font: jsDelivr (cdn.jsdelivr.net), Google Fonts.</li>
+<li>Login dan penyimpanan cloud: Supabase, serta Google bila Anda memilih masuk dengan Google.</li>
+</ul>
+
+<h2>Yang tidak kami lakukan</h2>
+<ul>
+<li>Tidak ada iklan, pelacak, atau alat analitik di Pundi.</li>
+<li>Tidak menjual, menyewakan, atau membagikan data Anda untuk keperluan pemasaran.</li>
+</ul>
+
+<h2>Hak Anda dan penghapusan data</h2>
+<p>Anda dapat menghapus data di perangkat kapan saja lewat Pengaturan, Hapus semua data, atau dengan menghapus data situs di browser. Untuk meminta penghapusan akun dan data cloud Anda, hubungi kami lewat <a href="https://jago-jualan.com">jago-jualan.com</a> dengan menyebutkan email akun Anda.</p>
+
+<h2>Anak-anak</h2>
+<p>Pundi tidak ditujukan untuk anak di bawah 13 tahun, dan kami tidak dengan sengaja mengumpulkan data dari mereka.</p>
+
+<h2>Perubahan kebijakan</h2>
+<p>Bila kebijakan ini berubah, versi terbaru akan dipublikasikan di halaman ini beserta tanggal pembaruannya.</p>
+
+<h2>Kontak</h2>
+<p>Pertanyaan tentang privasi dapat disampaikan melalui <a href="https://jago-jualan.com">jago-jualan.com</a>.</p>
+
+<div class="lang" lang="en">
+<h2>Privacy Policy (summary in English)</h2>
+<p>Pundi is a personal finance tracker. The records you enter are stored in your own browser and are not sent anywhere unless you choose to sign in for optional cloud sync. If you do, your data is stored in a database hosted by Supabase, tied to your account and protected by row level security so each user can only access their own data. It is not end-to-end encrypted.</p>
+<p>You can sign in with email and password or with Google. With Google, Pundi only requests basic profile information (OpenID, email address, basic profile) to identify your account. It does not access Gmail, Drive, contacts or any other Google data. Use of information received from Google follows the Google API Services User Data Policy, including the Limited Use requirements.</p>
+<p>Pundi contains no ads, trackers or analytics, and we do not sell your data. To request deletion of your account and cloud data, contact us through <a href="https://jago-jualan.com">jago-jualan.com</a>.</p>
+</div>
+
+</div>
+<footer>Pundi · dibuat oleh <a href="https://jago-jualan.com">jago-jualan.com</a></footer>
+</main>
+</body>
+</html>
