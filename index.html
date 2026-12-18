@@ -53,7 +53,7 @@ input,select{text-align:right;flex:1;min-width:0}select option{background:var(--
 .tabs3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;margin:12px 0;background:var(--card);border-radius:99px;overflow:hidden}.tabs3 button{padding:15px 6px;border-radius:0;background:none;color:var(--ink);font-size:14px;font-weight:700}.tabs3 .on{color:#fff}.tabs3 .t-in.on{background:#0b8a5e}.tabs3 .t-out.on{background:#d92d4a}.tabs3 .t-tf.on{background:#0a66e8}.big{display:block;width:100%;padding:13px;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;margin-top:12px}.big.hijau{background:#0b8a5e}.big.ungu{background:#7a5af0}
 .ghost{background:var(--card);color:var(--out)}
 textarea{width:100%;height:110px;background:var(--card);border-radius:12px;padding:10px;font-size:12px}
-#set,#theme,#fs{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%}
+#set,#theme,#cl{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%}
 #back{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%}[hidden]{display:none!important}#ttl{flex:1}.round{border-radius:50%;color:#fff}.pick{display:flex;flex-wrap:wrap;gap:10px}.pick button{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center}.pick button{position:relative}.pick .sel{outline:3px solid var(--rc,var(--ink));outline-offset:2px}
 .bar{height:6px;border-radius:9px;background:var(--line);margin:6px 0;overflow:hidden}.bar u{display:block;height:100%;background:var(--blue);transition:background-color .35s}
 .fg{margin-top:18px}.fg>b{display:block;font-size:16px;margin:0 0 8px 4px}
@@ -259,9 +259,14 @@ nav .add svg{width:30px;height:30px;stroke-width:3.2}
 .ptr svg{width:22px;height:22px}.ptr.armed{background:var(--blue);color:#fff}.ptr.spin svg{animation:emsp .9s linear infinite}
 .ptr.back{transition:transform .25s ease,opacity .25s ease}
 @media(prefers-reduced-motion:reduce){.ptr.spin svg{animation:none}}
+/* status cloud & kartu pengingat */
+#cl.off{color:var(--mut)}#cl.ok{color:#0b8a5e}#cl.err{color:#d92d4a}
+#cl.busy svg{animation:clpulse 1.1s ease-in-out infinite}@keyframes clpulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#cl.busy svg{animation:none;opacity:.5}}
+.cnudge .cnb{justify-content:flex-end;padding:0 0 12px}.cnudge .cnb .pill{background:var(--bg);padding:9px 18px}.cnudge .cnb .go{background:var(--blue);color:#fff}
 </style></head><body>
 <div id="splash" aria-hidden="true"><svg class="bag-ic" viewBox="58 46 124 158" aria-hidden="true"><path class="f" d="M62 154C62 122 88 84 120 84C152 84 178 122 178 154C178 184 152 200 120 200C88 200 62 184 62 154ZM90 50Q104 66 120 56Q136 66 150 50L144 82L96 82Z"/><path d="M94 86H146M120 140V160"/><circle cx="120" cy="150" r="22"/></svg><div class="spl-by">dibuat oleh <b>jago-jualan.com</b></div></div>
-<div class="row"><button class="pill" id="back" aria-label="Kembali" hidden></button><h1 id="ttl">Transaksi</h1><div class="row"><button class="pill" id="set" aria-label="Pengaturan"></button><button class="pill" id="fs" aria-label="Layar penuh" hidden></button><button class="pill" id="theme"></button><button class="svbtn" id="sv" hidden>SIMPAN</button></div></div>
+<div class="row"><button class="pill" id="back" aria-label="Kembali" hidden></button><h1 id="ttl">Transaksi</h1><div class="row"><button class="pill" id="cl" aria-label="Sinkronisasi cloud"></button><button class="pill" id="set" aria-label="Pengaturan"></button><button class="pill" id="theme"></button><button class="svbtn" id="sv" hidden>SIMPAN</button></div></div>
 <main id="view"></main>
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog>
@@ -353,7 +358,7 @@ document.documentElement.dataset.theme=S.theme==='auto'?(matchMedia('(prefers-co
 const dk=document.documentElement.dataset.theme==='dark';$('#theme').innerHTML=I(dk?'sun':'moon');$('#theme').setAttribute('aria-label',dk?'Ganti ke mode terang':'Ganti ke mode gelap');
 sync();document.documentElement.style.setProperty('--in',S.color==='hijau'?'#0f9d6c':'var(--blue)');
 $('#ttl').textContent=page?TITLES[page]:NAMES[tab];
-$('#back').hidden=!page;$('#back').innerHTML=I('back');fsIcon();$('#set').hidden=$('#theme').hidden=$('#nav').hidden=!!page;$('#sv').hidden=page!=='form';
+$('#back').hidden=!page;$('#back').innerHTML=I('back');cIcon();$('#set').hidden=$('#theme').hidden=$('#nav').hidden=!!page;$('#sv').hidden=page!=='form';
 if(page){grown='';$('#view').innerHTML=subpage();if(page==='zakat')zakatBind();if(page==='emas')emasOpen();if(page==='kurs')kursOpen();isiBar();return}$('#set').innerHTML=I('gear');
 const l=S.tx.filter(t=>t.d.startsWith(m)),i=sum(l,'in'),o=sum(l,'out');
 if(hv===null)hv=S.hdef||'';if(hv&&!S.wal.some(w=>w.id===hv))hv='';if(S.hdef&&!S.wal.some(w=>w.id===S.hdef))S.hdef='';
@@ -361,7 +366,7 @@ const hw=S.wal.find(w=>w.id===hv),hl=hw?l.filter(t=>t.w===hv):l,hi=sum(hl,'in'),
 const nav=`<div class="row month"><button class="pill" data-m="-1" aria-label="Bulan sebelumnya">‹</button><b>${new Date(m+'-15').toLocaleDateString(LOC(),{month:'long',year:'numeric'})}</b><button class="pill" data-m="1" aria-label="Bulan berikutnya">›</button></div>`;
 const hero=`<section class="hero"><button class="hsel" data-hw aria-label="Pilih dompet yang ditampilkan">${I('wallet')}${I('down')}</button><small>Saldo ${hw?`<span translate="no">${esc(hw.n)}</span>`:'semua dompet'}</small><button class="eye" data-eye aria-label="${S.hide?'Tampilkan saldo':'Sembunyikan saldo'}">${I(S.hide?'eyeoff':'eye')}</button><b data-n="${total}">${rp(total)}</b><div class="row"><div><small>Pemasukan</small><div class="num" data-n="${hi}">${rp(hi)}</div></div><div><small>Pengeluaran</small><div class="num" data-n="${ho}">${rp(ho)}</div></div><div><small>Selisih</small><div class="num" data-n="${hi-ho}">${rp(hi-ho)}</div></div></div><div class="hfoot" translate="no"><b><svg viewBox="58 46 124 158" aria-hidden="true"><path class="f" d="M62 154C62 122 88 84 120 84C152 84 178 122 178 154C178 184 152 200 120 200C88 200 62 184 62 154ZM90 50Q104 66 120 56Q136 66 150 50L144 82L96 82Z"/><path d="M94 86H146M120 140V160"/><circle cx="120" cy="150" r="22"/></svg>Pundi</b><small>by jago-jualan.com</small></div></section>`;
 let h='';
-if(tab===0){const now=new Date().toTimeString().slice(0,5);h='<div class="col">'+(S.remind&&now>=S.remind&&!S.tx.some(t=>t.d===today()&&!t.r)?'<div class="card"><p class="item">Belum ada catatan hari ini. Yuk, catat sekarang.</p></div>':'')+hero+warnHome()+nav+(S.carry?`<div class="card"><div class="item"><span class="grow">Saldo bulan lalu</span><span class="num">${rp(S.wal.reduce((a,w)=>a+bal(w,m+'-00'),0))}</span></div></div>`:'')+'</div><div class="col">'+days(l)+'</div>'}
+if(tab===0){const now=new Date().toTimeString().slice(0,5);h='<div class="col">'+(S.remind&&now>=S.remind&&!S.tx.some(t=>t.d===today()&&!t.r)?'<div class="card"><p class="item">Belum ada catatan hari ini. Yuk, catat sekarang.</p></div>':'')+hero+warnHome()+ngCard()+nav+(S.carry?`<div class="card"><div class="item"><span class="grow">Saldo bulan lalu</span><span class="num">${rp(S.wal.reduce((a,w)=>a+bal(w,m+'-00'),0))}</span></div></div>`:'')+'</div><div class="col">'+days(l)+'</div>'}
 if(tab===1){const [y,mo]=m.split('-').map(Number),first=S.first||0,off=(new Date(y,mo-1,1).getDay()-first+7)%7,n=new Date(y,mo,0).getDate();
 let c=['Min','Sen','Sel','Rab','Kam','Jum','Sab','Min'].slice(first,first+7).map(x=>`<b class="mut">${x}</b>`).join('')+'<span></span>'.repeat(off);
 for(let d=1;d<=n;d++){const k=m+'-'+String(d).padStart(2,'0'),x=l.filter(t=>t.d===k),a=sum(x,'in'),b=sum(x,'out');c+=`<button data-day="${k}" class="${k===day?'on':''}">${d}<i class="in">${a?(S.hide?'•••':a.toLocaleString('id-ID')):''}</i><i class="out">${b?(S.hide?'•••':b.toLocaleString('id-ID')):''}</i></button>`}
@@ -375,9 +380,9 @@ const key=tab===2?kind:'';$('#view').classList.toggle('grow-in',!!key&&!donutSna
 $('#view').innerHTML=h;fitHero();animate(hv,total);if(lastM&&lastM!==m&&tab===seen)geserBulan(m>lastM?1:-1);lastM=m;
 if(!kilapEnd)kilapEnd=performance.now()+2400;if(performance.now()<kilapEnd)$('#view .hero')?.classList.add('kilap');
 $('#nav').innerHTML=['list','cal','pie','wallet'].map((x,j)=>(j===2?'<button class="add" data-new aria-label="Tambah transaksi">'+I('add')+'</button>':'')+`<button data-tab="${j}" class="${tab===j?'act':''}">${I(x)}${NAMES[j]}</button>`).join('');gerak();if(fx)setTimeout(runFx,450);if(donutSnap)donutMorph()}
-P.full='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5';P.unfull='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5';
-function fsIcon(){const b=$('#fs'),on=!!document.fullscreenElement;b.hidden=!document.fullscreenEnabled||!!page;b.innerHTML=I(on?'unfull':'full');b.setAttribute('aria-label',on?'Keluar layar penuh':'Layar penuh')}
-document.addEventListener('fullscreenchange',fsIcon);
+
+
+
 P.eye='M2 12c5-9 15-9 20 0-5 9-15 9-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';P.eyeoff='M3 3l18 18M10 6c5-1 9 2 12 6l-3 4M6 7c-2 1-3 3-4 5 3 6 9 8 14 5M10 10a3 3 0 0 0 4 4';
 P.down='M6 9l6 6 6-6';P.repeat='M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3';const RL={'':'Transaksi berulang',hari:'Tiap hari',bulan:'Tiap bulan'};
 const opts=(a,s)=>a.map(([v,t])=>`<option translate="no" value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`).join('');
@@ -465,7 +470,7 @@ d.querySelector('#fl').onchange=async e=>{try{const n=JSON.parse(await e.target.
 let AC={list:['Utama'],cur:0};try{AC=JSON.parse(localStorage.getItem('dompetku_akun'))||AC}catch(e){}
 function account(i){try{localStorage.setItem(KEY,JSON.stringify(S));AC.cur=i;localStorage.setItem('dompetku_akun',JSON.stringify(AC))}catch(e){return alertBox('Penyimpanan browser tidak tersedia.')}KEY=akey(i);let n;try{n=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=n||{tx:[],rep:[],wal:[{id:'w0',n:'Dompet',a:0}],theme:S.theme,lang:S.lang};hv=null;sync();recur();render()}
 function editAccount(i){const d=$('#dlg'),many=AC.list.length>1,en=S.lang==='en';
-d.innerHTML=`<p><b>${en?'Edit account':'Ubah akun'}</b></p><label>${en?'Account name':'Nama akun'}<input id="n" maxlength="30" value="${esc(AC.list[i])}"></label><p class="out" id="err"></p><button class="big" id="ok">${en?'Save':'Simpan'}</button>${many?`<button class="big ghost" id="del">${en?'Delete account':'Hapus akun'}</button><p class="mut">${en?'Deleting an account removes all its data. Back it up first in Settings, Backup.':'Menghapus akun akan menghapus semua datanya. Cadangkan dulu lewat Pengaturan, Cadangan.'}</p>`:`<p class="mut">${en?'The last account cannot be deleted.':'Akun terakhir tidak bisa dihapus.'}</p>`}<button class="big cancel" onclick="dlg.close()">${en?'Cancel':'Batal'}</button>`;
+d.innerHTML=`<p><b>${en?'Edit account':'Ubah akun'}</b></p><label>${en?'Account name':'Nama akun'}<input id="n" maxlength="30" value="${esc(AC.list[i])}"></label><p class="out" id="err"></p><button class="big" id="ok">${en?'Save':'Simpan'}</button>${many?`<button class="big ghost" id="del">${en?'Delete account':'Hapus akun'}</button><p class="mut">${en?'Deleting an account removes all its data. Back it up first in Settings, Backup.':'Menghapus akun akan menghapus semua datanya. Cadangkan dulu lewat Pengaturan, Cadangan.'}</p>${cWarn('del',1)}`:`<p class="mut">${en?'The last account cannot be deleted.':'Akun terakhir tidak bisa dihapus.'}</p>`}<button class="big cancel" onclick="dlg.close()">${en?'Cancel':'Batal'}</button>`;
 d.querySelector('#ok').onclick=()=>{const v=d.querySelector('#n').value.trim();if(!v)return d.querySelector('#err').textContent=en?'Enter a name.':'Isi nama akun.';AC.list[i]=v;try{localStorage.setItem('dompetku_akun',JSON.stringify(AC))}catch(e){return alertBox('Penyimpanan browser tidak tersedia.')}d.close();render()};
 if(many){let sure;d.querySelector('#del').onclick=e=>{if(!sure){sure=1;e.target.textContent=en?'Tap again to delete':'Ketuk lagi untuk menghapus';return}delAccount(i)}}d.showModal()}
 function delAccount(i){const n=AC.list.length;if(n<2||i<0||i>=n)return;const d=$('#dlg'),was=AC.cur;
@@ -492,7 +497,7 @@ if(page==='rep')return (S.rep.length?`<div class="card">${S.rep.map(r=>`<div cla
 return `<div class="tabs3"><button data-go="k:in" class="t-in${ck==='in'?' on':''}">Pemasukan</button><button data-go="k:out" class="t-out${ck==='out'?' on':''}">Pengeluaran</button></div><div class="card">${Object.entries(S.cat[ck]).map(([n,v])=>`<button class="item" data-cat="${esc(n)}"><span class="ic round" style="background:${v[1]}">${I(v[0])}</span><span class="grow" translate="no">${esc(n)}</span><span class="mut">Ubah</span></button>`).join('')}</div><button class="big" data-cat="">Tambah kategori</button>`}
 function go(g){const d=$('#dlg');
 if(g==='pin')return pinMenu();if(g==='cloud')return cloudDlg();if(g==='zakat')zfrom=page;if(g==='wal'){page=null;tab=3}else if(TITLES[g])page=g;else if(g==='drive')return drive();else if(g==='sd')return sdcard();else if(g==='csv')return csv();else if(g==='newrep'){repFrom=1;return form({d:today(),f:'bulan'})}else if(g==='newacc')return addAccount();else if(g.startsWith('edit:'))return editAccount(+g.slice(5));else if(g.startsWith('use:'))return account(+g.slice(4));else if(g==='bk')return backup();else if(g==='restore')return restore();else if(g.startsWith('k:'))ck=g.slice(2);
-else if(g==='wipe'){d.innerHTML='<p>Hapus semua transaksi, saldo awal, anggaran, tujuan, dan utang? Nama dompet dan kategori tetap ada.</p><button class="big ghost" id="y">Ya, hapus</button><button class="big cancel" onclick="dlg.close()">Batal</button>';d.querySelector('#y').onclick=()=>{S={...S,tx:[],rep:[],budget:[],goal:[],debt:[],wal:S.wal.map(w=>({...w,a:0}))};save();d.close();render()};return d.showModal()}
+else if(g==='wipe'){d.innerHTML='<p>Hapus semua transaksi, saldo awal, anggaran, tujuan, dan utang? Nama dompet dan kategori tetap ada.</p>'+cWarn('del')+'<button class="big ghost" id="y">Ya, hapus</button><button class="big cancel" onclick="dlg.close()">Batal</button>';d.querySelector('#y').onclick=()=>{S={...S,tx:[],rep:[],budget:[],goal:[],debt:[],wal:S.wal.map(w=>({...w,a:0}))};save();d.close();render()};cWarnBind(d);return d.showModal()}
 else{const k=g.slice(3);d.innerHTML=`<p><b>${CH[k][0]}</b></p><div class="card" role="radiogroup" aria-label="${CH[k][0]}">${CH[k][1].map(o=>`<button class="item" role="radio" aria-checked="${o[0]==val(k)}" data-o="${o[0]}"><span class="grow">${o[1]}</span>${rdo(o[0]==val(k))}</button>`).join('')}</div><button class="big" onclick="dlg.close()">Tutup</button>`;d.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const v=b.dataset.o;if(k==='theme')S.theme=v;else S[k]=['front','first','carry','haptic'].includes(k)?+v:v;save();d.close();render()});return d.showModal()}
 render();scrollTo(0,0)}
 function category(old){const d=$('#dlg'),v=old?S.cat[ck][old]:['dots',COLS[0]];let ic=v[0],c=v[1],name=old;
@@ -503,7 +508,7 @@ q('#ok').onclick=()=>{const n=name.trim(),m=S.cat[ck];if(!n||n==='__proto__')ret
 if(old&&n!==old){[...S.tx,...S.rep.map(r=>r.t)].forEach(t=>{if(t.k===ck&&t.c===old)t.c=n});if(ck==='out')(S.budget||[]).forEach(b=>{if(b.n===old)b.n=n});delete m[old]}m[n]=[ic,c];save();d.close();render()};
 if(old){let sure;q('#del').onclick=e=>{if(Object.keys(S.cat[ck]).length<2)return q('#err').textContent='Sisakan minimal satu kategori.';if([...S.tx,...S.rep.map(r=>r.t)].some(t=>t.k===ck&&t.c===old)||(ck==='out'&&(S.budget||[]).some(b=>b.n===old)))return q('#err').textContent='Kategori masih dipakai transaksi atau anggaran. Ubah namanya saja, atau hapus/ubah datanya dulu.';if(!sure){sure=1;e.target.textContent='Ketuk lagi untuk menghapus';return}delete S.cat[ck][old];save();d.close();render()}}d.scrollTop=st;if(w)d.querySelector('[data-'+w+'].sel')?.classList.add('pilih')};
 draw();if(!d.open)d.showModal()}
-function restore(){const d=$('#dlg');d.innerHTML=`<p><b>Pulihkan data</b></p><p class="mut">Data akun yang sedang dipakai akan diganti.</p><label>Pilih file cadangan<input type="file" id="fl" accept=".json,.txt"></label><label>Atau tempel teks cadangan<textarea id="x"></textarea></label><p class="out" id="err"></p><button class="big" id="rs">Pulihkan</button><button class="big ghost" onclick="dlg.close()">Batal</button>`;
+function restore(){const d=$('#dlg');d.innerHTML=`<p><b>Pulihkan data</b></p><p class="mut">Data akun yang sedang dipakai akan diganti.</p>${cWarn('rep',1)}<label>Pilih file cadangan<input type="file" id="fl" accept=".json,.txt"></label><label>Atau tempel teks cadangan<textarea id="x"></textarea></label><p class="out" id="err"></p><button class="big" id="rs">Pulihkan</button><button class="big ghost" onclick="dlg.close()">Batal</button>`;
 const load=t=>{try{const n=JSON.parse(t);if(!okData(n))throw 0;S=n;sync();recur();save();d.close();render();alertBox('Data berhasil dipulihkan.')}catch(_){d.querySelector('#err').textContent='Cadangan tidak valid.'}};
 d.querySelector('#fl').onchange=async e=>load(await e.target.files[0].text());d.querySelector('#rs').onclick=()=>load(d.querySelector('#x').value);d.showModal()}
 function backup(){const d=$('#dlg');d.innerHTML=`<p><b>Cadangan data</b></p><p class="mut">Salin teks ini dan simpan. Untuk memulihkan, tempel teks cadangan lalu ketuk Pulihkan (data sekarang akan diganti).</p><textarea id="x"></textarea><button class="big" id="cp">Salin cadangan</button><button class="big ghost" id="rs">Pulihkan</button><button class="big ghost" onclick="dlg.close()">Tutup</button>`;
@@ -512,7 +517,8 @@ d.querySelector('#cp').onclick=e=>{x.select();navigator.clipboard?.writeText(x.v
 d.querySelector('#rs').onclick=e=>{try{const n=JSON.parse(x.value);if(!okData(n))throw 0;S=n;sync();recur();save();d.close();render()}catch(_){e.target.textContent='Teks cadangan tidak valid'}};d.showModal()}
 document.addEventListener('click',e=>{const dl=e.target;if(dl.localName==='dialog'&&dl.open){const r=dl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='sv'||e.composedPath().some(x=>x.id==='fh'||x.localName==='dialog'))return;const s=b.dataset;
-if(b.id==='fs'){const q=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();q?.catch(()=>alertBox('Layar penuh tidak tersedia di sini.'));return}
+if(b.id==='cl')return cloudDlg();
+if(s.cn){if(s.cn==='on')return cloudDlg();ngLater();return}
 if(b.id==='set'){page='set';scrollTo(0,0)}else if(b.id==='back')page=page==='form'&&repFrom?(repFrom=0,'rep'):(page==='set'||page==='form'||page==='tahun'||(page==='zakat'&&!zfrom))?null:'set';else if(s.go)return go(s.go);else if(s.em)return emasAct(s.em);else if(s.kr)return kursAct(s.kr);else if('item'in s)return item(s.item===''?'':+s.item);else if('cat'in s)return category(s.cat);else
 
 if(b.id==='theme')return gantiTema(b);
@@ -545,7 +551,7 @@ el.innerHTML=`<div class="lk-top"><span class="lk-ic">${I('lock')}</span><b clas
 const paint=()=>el.querySelectorAll('.dots u').forEach((u,i)=>u.className=i<v.length?'f':'');
 const press=n=>{if(Date.now()<wait){el.querySelector('#pe').textContent='Terlalu banyak percobaan. Tunggu 30 detik.';return}if(n==='⌫')v=v.slice(0,-1);else if(v.length<len)v+=n;paint();if(v.length===len){const p=v;setTimeout(()=>{const err=done(p,close);if(err){v='';paint();el.querySelector('#pe').textContent=err;const dt=el.querySelector('.dots');dt.classList.remove('goyang');void dt.offsetWidth;dt.classList.add('goyang');hap([70,45,70])}},120)}};
 const key=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫')};addEventListener('keydown',key);
-el.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if('n'in b.dataset){hap(b.dataset.n==='⌫'?6:9);clearTimeout(b.tm);b.classList.remove('tekan');void b.offsetWidth;b.classList.add('tekan');b.tm=setTimeout(()=>b.classList.remove('tekan'),450)}if('n'in b.dataset)press(b.dataset.n);else if('x'in b.dataset)close();else if('f'in b.dataset){if(!b.dataset.s){b.dataset.s=1;b.textContent='Ketuk lagi: SEMUA data di semua akun akan dihapus';return}
+el.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if('n'in b.dataset){hap(b.dataset.n==='⌫'?6:9);clearTimeout(b.tm);b.classList.remove('tekan');void b.offsetWidth;b.classList.add('tekan');b.tm=setTimeout(()=>b.classList.remove('tekan'),450)}if('n'in b.dataset)press(b.dataset.n);else if('x'in b.dataset)close();else if('f'in b.dataset){if(!b.dataset.s){b.dataset.s=1;b.textContent='Ketuk lagi: SEMUA data di semua akun akan dihapus'+(cState()==='ok'?'':' (belum ada di cloud)');return}
 try{Object.keys(localStorage).filter(k=>k.startsWith('dompetku')).forEach(k=>localStorage.removeItem(k))}catch(x){}location.reload()}};
 document.body.appendChild(el)}
 const pinCheck=p=>{const s=pinGet();if(pinHash(p,s.s)===s.h){tries=0;return true}if(++tries>=5){tries=0;wait=Date.now()+30000}return false};
@@ -566,10 +572,14 @@ let emTouch=0,emPend=0;let EM=emLoad(),emBusy=0,emErr='',emRange='1d',emTimer=0,
 const emSave=()=>{try{localStorage.setItem(EM_KEY,JSON.stringify(EM))}catch(e){}};
 const emJson=async(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
 const emOk=(v,a,b)=>Number.isFinite(v)&&v>a&&v<b;
+/* Frankfurter: domain resmi sekarang api.frankfurter.dev (v1); domain lama jadi cadangan */
+const FR_H=[['https://api.frankfurter.dev/v1/','base','symbols'],['https://api.frankfurter.app/','from','to']];
+async function frJson(path,base,syms,ms){let last;for(const [h,b,q] of FR_H){try{const o=await emJson(`${h}${path}?${b}=${base}&${q}=${syms}`,ms);if(o&&o.rates&&typeof o.rates==='object')return o;last=new Error('fr')}catch(e){last=e}}throw last}
+
 async function emFetch(){
 const [gr,fr]=await Promise.allSettled([emJson('https://api.gold-api.com/price/XAU'),emJson('https://open.er-api.com/v6/latest/USD')]);
 let usd=gr.status==='fulfilled'?+gr.value?.price:0,fx=fr.status==='fulfilled'?+fr.value?.rates?.IDR:0;
-if(!emOk(fx,1e3,1e5)){try{fx=+(await emJson('https://api.frankfurter.app/latest?from=USD&to=IDR')).rates.IDR}catch(e){fx=0}}
+if(!emOk(fx,1e3,1e5)){try{fx=+(await frJson('latest','USD','IDR')).rates.IDR}catch(e){fx=0}}
 if(!emOk(fx,1e3,1e5))fx=EM.l?.fx||0;
 if(!emOk(usd,100,1e5)){
 try{const o=await emJson('https://data-asg.goldprice.org/dbXRates/IDR'),x=+o.items[0].xauPrice;if(emOk(x,1e6,1e10))return{t:Date.now(),g:x/OZ,usd:emOk(fx,1e3,1e5)?x/fx:0,fx,src:'goldprice.org'}}catch(e){}
@@ -604,10 +614,10 @@ if(j.currency&&String(j.currency).toUpperCase()!=='USD')throw new Error('cur');
 const pts=(Array.isArray(j.points)?j.points:[]).map(x=>{const t=+x.t,v=+(x.c??x.p);return[t<1e12?t*1e3:t,v]}).filter(x=>Number.isFinite(x[0])&&emOk(x[1],100,1e5)).sort((a,b)=>a[0]-b[0]);
 if(pts.length<2)throw new Error('empty');EMX[q]={t:Date.now(),pts};return pts}
 async function emFxSeries(a,b){const k=iso(new Date(a));if(EMF[k]&&Date.now()-EMF[k].t<36e5)return EMF[k].s;
-const o=await emJson(`https://api.frankfurter.app/${iso(new Date(a-7*D))}..${iso(new Date(b))}?from=USD&to=IDR`,12000);
+const o=await frJson(`${iso(new Date(a-7*D))}..${iso(new Date(b))}`,'USD','IDR',12000);
 const s=Object.entries(o.rates||{}).map(([d,r])=>[Date.parse(d+'T12:00:00Z'),+(r&&r.IDR)]).filter(x=>emOk(x[1],1e3,1e5)).sort((x,y)=>x[0]-y[0]);
 if(!s.length)throw new Error('fx');EMF[k]={t:Date.now(),s};return s}
-async function emFxNow(){for(const u of['https://open.er-api.com/v6/latest/USD','https://api.frankfurter.app/latest?from=USD&to=IDR']){try{const v=+(await emJson(u)).rates.IDR;if(emOk(v,1e3,1e5))return v}catch(e){}}throw new Error('fx')}
+async function emFxNow(){for(const f of[()=>emJson('https://open.er-api.com/v6/latest/USD'),()=>frJson('latest','USD','IDR')]){try{const v=+(await f()).rates.IDR;if(emOk(v,1e3,1e5))return v}catch(e){}}throw new Error('fx')}
 async function emLoadRange(force){const k=emRange,r=EM_R[k];if(!r)return;const have=EH[k];
 if(!force&&have&&Date.now()-have.t<r.ttl)return;if(emCh.busy===k)return;
 emCh.busy=k;emCh.err='';if(!have)emasRedraw();
@@ -664,7 +674,7 @@ return `<div class="card"><div class="em-top"><span class="mut">${L('Emas dunia 
 +((emErr||emCh.err)?`<p class="em-err" role="alert">${emErr||emCh.err}</p>`:'')
 +`<div class="em-tabs" role="tablist" aria-label="${L('Rentang waktu','Time range')}">${Object.entries(EM_R).map(([k,r])=>`<button role="tab" aria-selected="${emRange===k}" class="${emRange===k?'on':''}" data-em="${k}">${emLb(r)}</button>`).join('')}</div>`
 +`<div class="card em-ch">${emChart(ser)}${ser.length>1?`<div class="em-mm"><div><span>${L('Terendah','Lowest')}</span><b>${emRp(lo)}</b></div><div><span>${L('Tertinggi','Highest')}</span><b>${emRp(hi)}</b></div></div>`:''}</div>`
-+`<p class="mut">${l?`${L('Diperbarui','Updated')} ${emTm(l.t)} · ${L('otomatis tiap 1 menit selama halaman ini terbuka.','refreshes every minute while this page is open.')} `:''}${L('Harga spot dunia','World spot price')} (XAU/USD${l?', '+l.src:''}) ${L('dikonversi ke rupiah per gram dengan kurs USD/IDR, jadi bukan harga Antam atau toko emas; selisihnya biasanya beberapa persen. Grafik 24 jam sampai 5 tahun bersumber dari xaus.com (USD per troy ons), dikonversi ke rupiah per gram ','converted to rupiah per gram using the USD/IDR rate, so it is not the Antam or jeweler price; the gap is usually a few percent. Charts from 24 hours to 5 years come from xaus.com (USD per troy ounce), converted to rupiah per gram ')}${(EH[emRange]||{}).approx?L('dengan kurs terkini karena kurs historis gagal dimuat','with the latest rate because historical rates failed to load'):L('dengan kurs USD/IDR (kurs harian historis dari frankfurter.app untuk 3 bulan ke atas)','with the USD/IDR rate (historical daily rates from frankfurter.app for 3 months and up)')}.</p>`}
++`<p class="mut">${l?`${L('Diperbarui','Updated')} ${emTm(l.t)} · ${L('otomatis tiap 1 menit selama halaman ini terbuka.','refreshes every minute while this page is open.')} `:''}${L('Harga spot dunia','World spot price')} (XAU/USD${l?', '+l.src:''}) ${L('dikonversi ke rupiah per gram dengan kurs USD/IDR, jadi bukan harga Antam atau toko emas; selisihnya biasanya beberapa persen. Grafik 24 jam sampai 5 tahun bersumber dari xaus.com (USD per troy ons), dikonversi ke rupiah per gram ','converted to rupiah per gram using the USD/IDR rate, so it is not the Antam or jeweler price; the gap is usually a few percent. Charts from 24 hours to 5 years come from xaus.com (USD per troy ounce), converted to rupiah per gram ')}${(EH[emRange]||{}).approx?L('dengan kurs terkini karena kurs historis gagal dimuat','with the latest rate because historical rates failed to load'):L('dengan kurs USD/IDR (kurs harian historis dari frankfurter.dev untuk 3 bulan ke atas)','with the USD/IDR rate (historical daily rates from frankfurter.dev for 3 months and up)')}.</p>`}
 function emasRedraw(center){if(page!=='emas')return;if(emTouch&&Date.now()-emTouch<5000){emPend=1;return}const y=scrollY,ot=$('#view .em-tabs'),sl=ot?ot.scrollLeft:null,fe=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.em:null;$('#view').innerHTML=emasPage();emasBind(center?null:sl);scrollTo(0,y);if(fe){const nb=$(`#view [data-em="${fe}"]`);if(nb)nb.focus({preventScroll:true})}}
 function emasAct(a){if(a==='sync'){emasSync(true);emLoadRange(true);return}if(EM_R[a]){emRange=a;emCh.err='';emasRedraw(1);emLoadRange(false)}}
 function emasBind(keep){const tb=$('#view .em-tabs'),ta=tb&&tb.querySelector('.on');if(tb&&keep!=null)tb.scrollLeft=keep;else if(ta)tb.scrollLeft=ta.offsetLeft-(tb.clientWidth-ta.offsetWidth)/2;
@@ -686,7 +696,7 @@ const krRp=v=>'Rp '+krN(v,2);const krR=v=>v<1e6?krN(v,2):fd(v);
 const krPer=c=>{const r=KR.l&&KR.l.r;return r&&r[c]&&r.IDR?r.IDR/r[c]:0};
 async function krFetch(){
 const prim=async()=>{const o=await emJson('https://open.er-api.com/v6/latest/USD',6000),r=o&&o.rates;if(!r||!emOk(+r.IDR,1e3,1e5))throw new Error('idr');const keep={USD:1,IDR:+r.IDR};KR_LIST.forEach(x=>{if(emOk(+r[x[0]],1e-4,1e7))keep[x[0]]=+r[x[0]]});return{t:Date.now(),u:+o.time_last_update_unix>0?+o.time_last_update_unix*1e3:0,r:keep,src:'open.er-api.com'}};
-const back=async()=>{const o=await emJson('https://api.frankfurter.app/latest?from=USD&to=IDR,'+KR_FB.join(','),6000),r={USD:1};Object.keys(o.rates||{}).forEach(k=>{if(emOk(+o.rates[k],1e-4,1e7))r[k]=+o.rates[k]});if(!emOk(r.IDR,1e3,1e5))throw new Error('idr');return{t:Date.now(),u:Date.parse(o.date+'T12:00:00Z')||0,r,src:'frankfurter.app'}};
+const back=async()=>{const o=await frJson('latest','USD','IDR,'+KR_FB.join(','),6000),r={USD:1};Object.keys(o.rates||{}).forEach(k=>{if(emOk(+o.rates[k],1e-4,1e7))r[k]=+o.rates[k]});if(!emOk(r.IDR,1e3,1e5))throw new Error('idr');return{t:Date.now(),u:Date.parse(o.date+'T12:00:00Z')||0,r,src:'frankfurter.dev'}};
 const pp=prim(),bp=back();bp.catch(()=>{});
 try{return await pp}catch(e){return await bp}}
 async function kursSync(){
@@ -702,14 +712,14 @@ return `<div class="card"><div class="em-top"><span class="mut">${L('Kurs tengah
 +(krErr?`<p class="em-err" role="alert">${krErr}</p>`:'')
 +`<h2>${L('Konversi','Converter')}</h2><div class="card"><label>${L('Jumlah','Amount')} (${KR.rev?'Rp':esc(c)})<input id="kv" inputmode="numeric" placeholder="0" value="${KR.a?fd(KR.a):''}"></label><label>${L('Mata uang','Currency')}<select id="kc">${opts(KR_LIST.map(x=>[x[0],x[0]+' · '+nm(x)]),c)}</select></label><button class="item" data-kr="swap"><span class="ic">${I('swap')}</span><span class="grow">${dir}<div class="mut">${L('Ketuk untuk membalik arah','Tap to reverse direction')}</div></span></button><div class="sum" id="kres"></div></div>`
 +krChartHtml()+(l?`<h2>${L('Kurs terbaru','Latest rates')}</h2><div class="card">${KR_LIST.map(x=>{const p=krPer(x[0]);return p?`<div class="item"><span class="ic" style="font-size:11px;font-weight:800" translate="no">${x[0]}</span><span class="grow">${nm(x)}<div class="mut">1 ${x[0]}</div></span><span class="num">${krRp(p)}</span></div>`:''}).join('')}</div>`:'')
-+`<p class="mut">${L('Kurs tengah pasar dari open.er-api.com (cadangan: frankfurter.app), diperbarui kira-kira sehari sekali. Ini bukan kurs jual atau beli bank dan money changer, yang biasanya berbeda sedikit. Grafik tren memakai kurs harian dari frankfurter.app.','Mid-market rates from open.er-api.com (fallback: frankfurter.app), updated roughly once a day. These are not the buy or sell rates of banks and money changers, which usually differ slightly. The trend chart uses daily rates from frankfurter.app.')}</p>`}
++`<p class="mut">${L('Kurs tengah pasar dari open.er-api.com (cadangan: frankfurter.dev), diperbarui kira-kira sehari sekali. Ini bukan kurs jual atau beli bank dan money changer, yang biasanya berbeda sedikit. Grafik tren memakai kurs harian dari frankfurter.dev.','Mid-market rates from open.er-api.com (fallback: frankfurter.dev), updated roughly once a day. These are not the buy or sell rates of banks and money changers, which usually differ slightly. The trend chart uses daily rates from frankfurter.dev.')}</p>`}
 const KR_RG={'7d':{l:'7 Hari',e:'7 Days',s:7},'1m':{l:'1 Bulan',e:'1 Month',s:30},'3m':{l:'3 Bulan',e:'3 Months',s:90},'1y':{l:'1 Tahun',e:'1 Year',s:365},'5y':{l:'5 Tahun',e:'5 Years',s:1826}};
 let krRange='1m',krHB='',krHE='',KRG=null;const KH={};
 const krFy=v=>v>=1000?fd(v):krN(v,v>=100?1:2);
 async function krLoadHist(force){const c=KR.c,k=c+'|'+krRange,r=KR_RG[krRange],h=KH[k];
 if(!force&&h&&Date.now()-h.t<36e5)return;if(krHB===k)return;krHB=k;krHE='';if(!h)kursRedraw();
 try{const end=Date.now(),a=iso(new Date(end-(r.s+6)*D)),b=iso(new Date(end)),to=c==='USD'||c==='SAR'?'IDR':'IDR,'+c;
-const o=await emJson(`https://api.frankfurter.app/${a}..${b}?from=USD&to=${to}`,15000);
+const o=await frJson(`${a}..${b}`,'USD',to,15000);
 let p=Object.entries(o.rates||{}).map(([d,x])=>{const f=c==='USD'?1:c==='SAR'?3.75:+x[c];return[Date.parse(d+'T12:00:00Z'),+x.IDR/f]}).filter(x=>Number.isFinite(x[0])&&emOk(x[1],.1,1e6)).sort((x,y)=>x[0]-y[0]);
 const lim=p.length?p[p.length-1][0]-(r.s+3)*D:0;p=p.filter(x=>x[0]>=lim);
 if(p.length<2)throw new Error('empty');if(p.length>400){const st=Math.ceil(p.length/400),l=p[p.length-1];p=p.filter((_,i)=>i%st===0);if(p[p.length-1]!==l)p.push(l)}
@@ -886,6 +896,25 @@ let sb=null,CU=null,csBusy=0,csPend=0,csT=0,csSkip=0,cOpen=false,csMsg='';
 try{sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null}catch(e){sb=null}
 const cmeta=()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return{}}};
 const csetMeta=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify({...cmeta(),...o}))}catch(e){}};
+/* ikon status cloud di header */
+const CLD='M6.5 19a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 18.4 10.5 4.25 4.25 0 0 1 17.5 19z';
+Object.assign(P,{cl_ok:CLD+'M9.5 14.2l2 2 3.5-4',cl_off:CLD+'M4 4l16 16',cl_err:CLD+'M12 11.5v3M12 16.8h.01',cl_up:CLD+'M12 17v-5.5M9.8 13.5L12 11.3l2.2 2.2'});
+const CL_T={off:['Cloud belum aktif. Ketuk untuk mengaktifkan.','Cloud is off. Tap to turn on.'],busy:['Menyinkronkan…','Syncing…'],err:['Sinkronisasi bermasalah. Ketuk untuk detail.','Sync problem. Tap for details.'],up:['Ada perubahan yang belum terkirim.','Changes not sent yet.'],ok:['Tersinkron ke cloud.','Synced to cloud.']};
+function cState(){if(!sb||!CU)return'off';if(csBusy)return'busy';if(csMsg)return'err';return cmeta().dirty?'up':'ok'}
+function cIcon(){try{const b=$('#cl');if(!b)return;b.hidden=!!page;const s=cState();b.className='pill '+(s==='up'?'':s);b.innerHTML=I(s==='ok'?'cl_ok':s==='off'?'cl_off':s==='err'?'cl_err':'cl_up');const t=L(CL_T[s][0],CL_T[s][1]);b.setAttribute('aria-label',t);b.title=t;if(CU){const n=document.querySelector('.cnudge');if(n)n.remove()}}catch(e){}}
+/* kartu pengingat: muncul setelah 5 transaksi; Nanti = 7 hari, lalu 14 hari, berhenti setelah 3 kali */
+const NG_KEY='pundi_nudge',NG_WAIT=[0,7,14];let ngHide=0;
+const ngGet=()=>{try{const o=JSON.parse(localStorage.getItem(NG_KEY));return{n:+o.n||0,t:+o.t||0}}catch(e){return{n:0,t:0}}};
+function ngShow(){try{if(ngHide||!sb||CU||(S.tx||[]).length<5||cmeta().u)return false;const g=ngGet();if(g.n>=3)return false;return !g.t||Date.now()>=g.t+NG_WAIT[g.n]*864e5}catch(e){return false}}
+function ngLater(){ngHide=1;try{localStorage.setItem(NG_KEY,JSON.stringify({n:ngGet().n+1,t:Date.now()}))}catch(e){}document.querySelector('.cnudge')?.remove()}
+function ngCard(){return ngShow()?`<div class="card cnudge" role="region" aria-label="${L('Cadangan cloud','Cloud backup')}"><div class="item"><span class="ic">${I('cl_off')}</span><span class="grow"><b>${L('Data hanya tersimpan di HP ini','Your data is only stored on this phone')}</b><div class="mut">${L('Aktifkan cadangan cloud agar aman dan bisa dibuka di perangkat lain.','Turn on cloud backup to keep it safe and open it on other devices.')}</div></span></div><div class="row cnb"><button class="pill" data-cn="later">${L('Nanti','Later')}</button><button class="pill go" data-cn="on">${L('Aktifkan','Turn on')}</button></div></div>`:''}
+/* peringatan sebelum tindakan berisiko */
+function cWarn(act,nb){const st=cState(),del=act==='del';let m,c='out',btn=false;
+if(st==='off'){m=del?L('Data ini belum tersimpan di cloud. Setelah dihapus, tidak bisa dikembalikan.','This data is not saved to the cloud yet. Once deleted, it cannot be recovered.'):L('Data ini belum tersimpan di cloud. Setelah diganti, tidak bisa dikembalikan.','This data is not saved to the cloud yet. Once replaced, it cannot be recovered.');btn=!!sb&&!nb}
+else if(st==='ok'){c='mut';m=del?L('Salinan di cloud juga akan ikut terhapus saat sinkron.','The cloud copy will also be deleted when it syncs.'):L('Salinan di cloud juga akan diganti saat sinkron.','The cloud copy will also be replaced when it syncs.')}
+else{m=L('Perubahan terakhir belum terkirim ke cloud, jadi bisa ikut hilang.','Your latest changes have not reached the cloud yet, so they may be lost.');btn=!nb}
+return `<p class="${c}" role="alert">${m}</p>`+(btn?`<button class="big" id="cwb">${L('Cadangkan ke cloud dulu','Back up to cloud first')}</button>`:'')}
+function cWarnBind(d){const b=d.querySelector('#cwb');if(b)b.onclick=()=>cloudDlg()}
 function cSub(){return sb?(CU?esc(CU.email||''):'Belum masuk'):'Belum tersedia'}
 function cBundle(){const d={};AC.list.forEach((_,i)=>{if(i===AC.cur){d[i]=S;return}try{const v=JSON.parse(localStorage.getItem(akey(i)));if(v)d[i]=v}catch(e){}});return{v:1,ac:AC,d}}
 function cHasData(){return Object.values(cBundle().d).some(x=>x&&((x.tx||[]).length||(x.rep||[]).length||(x.budget||[]).length||(x.goal||[]).length||(x.debt||[]).length||(x.wal||[]).some(w=>+w.a)))}
@@ -921,8 +950,8 @@ if(/rate|too many|seconds/i.test(m))return'Terlalu banyak percobaan. Tunggu sebe
 if(/valid email|invalid format|email address/i.test(m))return'Format email tidak valid.';
 if(/fetch|network|load failed/i.test(m))return'Tidak ada koneksi internet.';
 return'Gagal masuk. Coba lagi.'};
-function cDirty(){if(!sb)return;csetMeta({dirty:true});if(CU){clearTimeout(csT);csT=setTimeout(()=>cSync('push'),2500)}}
-function cRefresh(){try{const d=$('#dlg');if(cOpen&&d.open)cloudDlg();else if(page==='set'&&!d.open)render()}catch(e){}}
+function cDirty(){if(!sb)return;csetMeta({dirty:true});cIcon();if(CU){clearTimeout(csT);csT=setTimeout(()=>cSync('push'),2500)}}
+function cRefresh(){cIcon();try{const d=$('#dlg');if(cOpen&&d.open)cloudDlg();else if(page==='set'&&!d.open)render()}catch(e){}}
 async function cSync(mode){
 if(!sb||!CU)return;
 if($('#lock')||page==='form'){setTimeout(()=>cSync(mode),2500);return}
